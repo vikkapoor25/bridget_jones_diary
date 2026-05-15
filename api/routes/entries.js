@@ -1,20 +1,22 @@
 // Imports Router from Express
 const { Router } = require("express");
 // Imports controller functions
-const countryController = require("../controllers/countries");
+const entryController = require("../controllers/entries");
 // Creates router object
-const countryRouter = Router();
+const entryRouter = Router();
 
-// GET /countries
-countryRouter.get("/", countryController.index);
-// GET /countries/:name
-countryRouter.get("/:name", countryController.show);
-// POST /countries
-countryRouter.post("/", countryController.create);
-// PATCH /countries/:name
-countryRouter.patch("/:name", countryController.update);
-// DELETE /countries/:name
-countryRouter.delete("/:name", countryController.destroy);
+// GET /entries
+entryRouter.get("/", entryController.index);
+// GET /entries/:title
+entryRouter.get("/:title", entryController.showTitle);
+// GET /entries/:id
+entryRouter.get("/:id", entryController.showId);
+// POST /entries
+entryRouter.post("/", entryController.create);
+// PATCH /entries/:title
+entryRouter.patch("/:title", entryController.update);
+// DELETE /entries/:title
+entryRouter.delete("/:title", entryController.destroy);
 
 // Exports router
-module.exports = countryRouter;
+module.exports = entryRouter;

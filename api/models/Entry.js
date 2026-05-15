@@ -1,79 +1,85 @@
 // Imports database connection
 const db = require("../db/connect");
 
-class Country {
+class Entry {
 
     // Creates Country object from database row
-    constructor({ country_id, name, capital,population,languages,fun_fact,map_image_url}) {
-        this.country_id = country_id;
-        this.name = name;
-        this.capital = capital;
-        this.population = population;
-        this.languages = languages;
-        this.fun_fact = fun_fact;
-        this.map_image_url = map_image_url;
+    constructor({ entry_id, entry_date, title, content}) {
+        this.entry_id = entry_id;
+        this.entry_date = entry_date;
+        this.title = title;
+        this.content = content;
     }
 
-    // Gets all countries
+    // Gets all entries
     static async getAll() {
-        // Runs SQL query: Selects all columns and rows from country table
-        const response = await db.query("SELECT * FROM country;");
-        // Throws error if no countries exist
+        // Runs SQL query: Selects all columns and rows from entry table
+        const response = await db.query("SELECT * FROM entries;");
+        // Throws error if no entry exist
         if (response.rows.length === 0) {
-            throw new Error("No countries available.");
+            throw new Error("No entries available.");
         }
-        // Converts database rows into Country objects
-        return response.rows.map(c => new Country(c));
+        // Converts database rows into Entry objects
+        return response.rows.map(e => new Entry(e));
     }
 
-    // Gets one country by name
-    static async getOneByCountryName(countryName) {
+        // Gets one entry by name 
+    static async getEntryByTitle(entryTitle) {
         // $1 acts as a safe placeholder
-        const response = await db.query("SELECT * FROM country WHERE LOWER(name) = LOWER($1);", [countryName]);
+        const response = await db.query("SELECT * FROM entry WHERE LOWER(title) = LOWER($1);", [entryTitle]);
         // Expects exactly one result
         if (response.rows.length !== 1) {
-            throw new Error("Unable to locate country.");
+            throw new Error("Unable to locate diary entry.");
         }
-        // Converts database row into Country object
-        return new Country(response.rows[0]);
+        // Converts database row into Entry object
+        return new Entry(response.rows[0]);
     }
 
-    // Creates a new country
+    // Gets one entry by id
+    static async getEntryById(entryId) {
+        // $1 acts as a safe placeholder
+        const response = await db.query("SELECT * FROM entries WHERE entry_id = $1;", [entryId]);
+        // Expects exactly one result
+        if (response.rows.length !== 1) {
+            throw new Error("Unable to locate diary entry.");
+        }
+        // Converts database row into Entry object
+        return new Entry(response.rows[0]);
+    }
+
+    // Creates a new entry
     static async create(data) {
         // Destructures request body
-        const {name, capital, population, languages} = data;
-        // Checks if country already exists
-        const existingCountry = await db.query("SELECT name FROM country WHERE LOWER(name) = LOWER($1)", [name]);
-        if (existingCountry.rows.length === 0) {
-            // Inserts country into database
-            const response = await db.query("INSERT INTO country (name, capital, population, languages) VALUES ($1, $2, $3, $4) RETURNING *;", [name, capital, population, languages]);
-            // Returns created country
-            return new Country(response.rows[0]);
-        } else {
-            throw new Error("A country with this name already exists.");
-        }
+        const {title, content} = data;
+        // Gets current date
+        const currentDate = new Date().toISOString()
+        // data._last_updated_utc = nowUTC
+        // Inserts entry into database
+        const response = await db.query("INSERT INTO entries (entry_date, title, content) VALUES ($1, $2, $3) RETURNING *;", [currentDate, title, content]);
+        // Returns created entry
+        return new Entry(response.rows[0]);
     }
 
-    // Updates country
+    // Updates entry
     async update(data) {
-        // Updates capital using SQL UPDATE
-        const response = await db.query("UPDATE country SET capital = $1 WHERE name = $2 RETURNING *;", [data.capital, this.name]);
+        // Updates content using SQL UPDATE
+        const response = await db.query("UPDATE entries SET content = $1 WHERE title = $2 RETURNING *;", [data.content, this.title]);
         if (response.rows.length !== 1) {
-            throw new Error("Unable to update capital.");
+            throw new Error("Unable to update entry.");
         }
-        return new Country(response.rows[0]);
+        return new Entry(response.rows[0]);
     }
 
-    // Deletes country
+    // Deletes entry
     async destroy() {
-        // Deletes country from database
-        const response = await db.query("DELETE FROM country WHERE name = $1 RETURNING *;", [this.name]);
+        // Deletes entry from database
+        const response = await db.query("DELETE FROM entry WHERE title = $1 RETURNING *;", [this.title]);
         if (response.rows.length !== 1) {
-            throw new Error("Unable to delete country.");
+            throw new Error("Unable to delete entry.");
         }
-        return new Country(response.rows[0]);
+        return new Entry(response.rows[0]);
     }
 }
 
-// Exports Country class
-module.exports = Country;
+// Exports Entry class
+module.exports = Entry;

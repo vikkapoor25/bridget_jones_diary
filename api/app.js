@@ -3,7 +3,7 @@ const express = require("express");
 // Imports CORS middleware
 const cors = require("cors");
 // Imports country router
-const countryRouter = require("./routes/countries");
+const entryRouter = require("./routes/entries");
 
 // Creates Express application/API server
 const app = express();
@@ -17,39 +17,44 @@ app.use(express.json());
 app.get("/", (req, res) => {
     res.send({
         message: "Welcome",
-        description: "Countries REST API",
+        description: "Entries REST API",
         endpoints: [
             { 
               method: "GET",
-              path: "/countries",
-              description: "Returns all countries"
+              path: "/entries",
+              description: "Returns all entries"
             },
             {
               method: "GET",
-              path: "/countries/:name",
-              description: "Returns a single country by name"
+              path: "/entries/:name",
+              description: "Returns a single entry by name"
+            },
+            {
+              method: "GET",
+              path: "/entries/:id",
+              description: "Returns a single entry by ID"
             },
             {
               method: "POST",
-              path: "/countries",
-              description: "Creates a new country"
+              path: "/entries",
+              description: "Creates a new entry"
             },
             {
               method: "PATCH",
-              path: "/countries/:name",
-              description: "Updates an existing country"
+              path: "/entries/:name",
+              description: "Updates an existing entry"
             },
             {
               method: "DELETE",
-              path: "/countries/:name",
-              description: "Deletes a country"
+              path: "/entries/:name",
+              description: "Deletes an entry"
             }
         ]
     });
 });
 
 // Sends requests starting with /countries to countryRouter
-app.use("/countries", countryRouter);
+app.use("/entries", entryRouter);
 
 // Exports app
 module.exports = app;

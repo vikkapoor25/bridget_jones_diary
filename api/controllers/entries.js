@@ -1,58 +1,73 @@
-// Imports Country model
-const Country = require("../models/Country");
+// Imports Entry model
+const Entry = require("../models/Entry");
 
-// GET /countries
+// GET /entries
 async function index(req, res) {
     try {
-        // Gets all countries from model with getAll() from models
-        const countries = await Country.getAll();
+        // Gets all entries from model with getAll() from models
+        const entries = await Entry.getAll();
         // Sends success response
-        res.status(200).json(countries);
+        res.status(200).json(entries);
     } catch (err) {
         // Sends server error response
         res.status(500).json({ error: err.message });
     }
 }
 
-// GET /countries/:name
-async function show(req, res) {
+// GET /entries/:title
+async function showTitle(req, res) {
     try {
         // Gets route parameter
-        const name = req.params.name;
-        // Finds country with getOneCountryByName() from models
-        const country = await Country.getOneByCountryName(name);
+        const title = req.params.title;
+        // Finds entry with getEntryByTitle() from models
+        const entry = await Entry.getEntryByTitle(title);
         // Sends success response
-        res.status(200).json(country);
+        res.status(200).json(entry);
     } catch (err) {
         // Sends not found response
         res.status(404).json({ error: err.message });
     }
 }
 
-// POST /countries
+// GET /entries/:id
+async function showId(req, res) {
+    try {
+        // Gets route parameter
+        const id = req.params.id;
+        // Finds entry with getEntryById() from models
+        const entry = await Entry.getEntryById(id);
+        // Sends success response
+        res.status(200).json(entry);
+    } catch (err) {
+        // Sends not found response
+        res.status(404).json({ error: err.message });
+    }
+}
+
+// POST /entries
 async function create(req, res) {
     try {
         // Gets request body
         const data = req.body;
-        // Creates country with create() from models
-        const newCountry = await Country.create(data);
+        // Creates entry with create() from models
+        const newEntry = await Entry.create(data);
         // Sends created response
-        res.status(201).json(newCountry);
+        res.status(201).json(newEntry);
     } catch (err) {
         // Sends bad request response
         res.status(400).json({ error: err.message });
     }
 }
 
-// PATCH /countries/:name
+// PATCH /entries/:title
 async function update(req, res) {
     try {
-        const name = req.params.name;
+        const title = req.params.title;
         const data = req.body;
-        // Finds existing country with getOneCountryByName() from models
-        const country = await Country.getOneByCountryName(name);
-        // Updates country with update() from models
-        const result = await country.update(data);
+        // Finds existing entry with getEntryByTitle() from models
+        const entry = await Entry.getEntryByTitle(title);
+        // Updates entry with update() from models
+        const result = await entry.update(data);
         // Sends updated response
         res.status(200).json(result);
     } catch (err) {
@@ -60,14 +75,14 @@ async function update(req, res) {
     }
 }
 
-// DELETE /countries/:name
+// DELETE /entries/:title
 async function destroy(req, res) {
     try {
-        const name = req.params.name;
-        // Finds existing country with getOneCountryByName() from models
-        const country = await Country.getOneByCountryName(name);
-        // Deletes country with destroy() from models
-        await country.destroy();
+        const title = req.params.title;
+        // Finds existing entry with getEntryByTitle() from models
+        const entry = await Entry.getEntryByTitle(title);
+        // Deletes entry with destroy() from models
+        await entry.destroy();
         // Sends success response with no body
         res.status(204).end();
     } catch (err) {
@@ -76,4 +91,4 @@ async function destroy(req, res) {
 }
 
 // Exports controller functions
-module.exports = { index, show, create, update, destroy };
+module.exports = { index, showTitle, showId, create, update, destroy };

@@ -26,7 +26,7 @@ class Entry {
         // Gets one entry by name 
     static async getEntryByTitle(entryTitle) {
         // $1 acts as a safe placeholder
-        const response = await db.query("SELECT * FROM entry WHERE LOWER(title) = LOWER($1);", [entryTitle]);
+        const response = await db.query("SELECT * FROM entries WHERE LOWER(title) = LOWER($1);", [entryTitle]);
         // Expects exactly one result
         if (response.rows.length !== 1) {
             throw new Error("Unable to locate diary entry.");
@@ -38,6 +38,7 @@ class Entry {
     // Gets one entry by id
     static async getEntryById(entryId) {
         // $1 acts as a safe placeholder
+        console.log(`hit`)
         const response = await db.query("SELECT * FROM entries WHERE entry_id = $1;", [entryId]);
         // Expects exactly one result
         if (response.rows.length !== 1) {
@@ -63,7 +64,7 @@ class Entry {
     // Updates entry
     async update(data) {
         // Updates content using SQL UPDATE
-        const response = await db.query("UPDATE entries SET content = $1 WHERE title = $2 RETURNING *;", [data.content, this.title]);
+        const response = await db.query("UPDATE entries SET content = $1 WHERE entry_id = $2 RETURNING *;", [data.content, this.entry_id]);
         if (response.rows.length !== 1) {
             throw new Error("Unable to update entry.");
         }
@@ -73,7 +74,7 @@ class Entry {
     // Deletes entry
     async destroy() {
         // Deletes entry from database
-        const response = await db.query("DELETE FROM entry WHERE title = $1 RETURNING *;", [this.title]);
+        const response = await db.query("DELETE FROM entries WHERE entry_id = $1 RETURNING *;", [this.entry_id]);
         if (response.rows.length !== 1) {
             throw new Error("Unable to delete entry.");
         }
